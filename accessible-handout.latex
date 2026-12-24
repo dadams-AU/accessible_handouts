@@ -38,10 +38,15 @@
 
 % Section and paragraph formatting
 \setcounter{secnumdepth}{0}
-\usepackage{titlesec}
-\titleformat{\section}[block]{\large\bfseries}{}{0em}{}
-\titleformat{\subsection}[block]{\normalsize\bfseries}{}{0em}{}
-\titleformat{\subsubsection}[block]{\normalsize\itshape}{}{0em}{}
+% Do not load titlesec: it replaces the kernel's heading code, and headings come
+% out as untagged paragraphs. veraPDF still passes the file, because PDF/UA only
+% constrains headings that exist.
+\makeatletter
+\renewcommand\@seccntformat[1]{}% no printed numbers
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\itshape}}
+\makeatother
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5\baselineskip}
 

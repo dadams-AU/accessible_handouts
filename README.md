@@ -19,7 +19,7 @@ This repo contains templates for creating accessible course handouts and assignm
 
 ### Optional but recommended (verification)
 
-- `verapdf` (PDF/UA-2 + Tagged PDF validation)
+- `verapdf` (PDF/UA validation: UA-2 for the raw LaTeX template, UA-1 for the Pandoc template)
 - `qpdf` (basic PDF structural checks)
 - `poppler` tools (`pdfinfo`, `pdffonts`, `pdftotext`)
 - `mupdf-tools` (`mutool` for inspecting the PDF catalog/tag tree pointers)
@@ -51,7 +51,7 @@ course-title: "Introduction to Education"
 lang: en-US
 ---
 
-## Instructions
+# Instructions
 
 Your content here...
 ```
@@ -64,6 +64,10 @@ pandoc handout.md \
   --pdf-engine=lualatex \
   -o handout.pdf
 ```
+
+#### Heading levels
+
+Start at `#` and do not skip levels. PDF/UA-1 requires the first heading to be an H1, so a handout whose top headings are `##` fails veraPDF (clause 7.4.2). For an older file that starts at `##`, add `--shift-heading-level-by=-1` to the Pandoc command, or change the headings.
 
 #### Supported front matter variables
 
@@ -83,7 +87,7 @@ pandoc handout.md \
 
 ## Accessibility verification (recommended)
 
-This template is designed to generate a **tagged PDF** with **PDF/UA-2**-oriented metadata. The most reliable way to verify is to run a PDF/UA validator on the generated PDF.
+Both templates are designed to generate a **tagged PDF**. The raw LaTeX template declares **PDF/UA-2**; the Pandoc template declares **PDF/UA-1**. The most reliable way to verify is to run a PDF/UA validator on the generated PDF.
 
 > ### ⚠️ Tagging fails silently — always verify
 >
@@ -181,6 +185,16 @@ A properly tagged file lists `/StructTreeRoot`, `/MarkInfo`, and `/Lang`:
 ```
 
 If `/StructTreeRoot` is absent, the file is not tagged. Do **not** try to `grep` the PDF itself for that string — it lives inside compressed object streams, and `grep` reports nothing useful on binary input.
+
+### Check the headings too
+
+A passing `verapdf` run does not show that headings are tagged. PDF/UA constrains the headings that exist, so a file with none can pass. Look for them:
+
+```sh
+pdfinfo -struct yourfile.pdf | grep -aE '^ *H[1-6]'     # want: one line per heading
+```
+
+Do not load `titlesec` in these templates. It replaces LaTeX's heading code, and headings come out as untagged paragraphs with no warning. The Pandoc template loaded it until December 2026; if you forked before then, take the current `accessible-handout.latex` and rebuild.
 
 ## How tagging is activated
 
